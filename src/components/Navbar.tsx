@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Trophy, TrendingUp } from "lucide-react";
+import { Menu, X, Trophy, TrendingUp, LogOut, Shield } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -14,6 +15,13 @@ const navLinks = [
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAdmin, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -41,16 +49,39 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                location.pathname === "/admin"
+                  ? "bg-accent/10 text-accent"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span className="flex items-center gap-1"><Shield className="h-3.5 w-3.5" /> Admin</span>
+            </Link>
+          )}
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" size="sm">
-            Sign In
-          </Button>
-          <Button variant="hero" size="sm">
-            <TrendingUp className="h-4 w-4" />
-            Join Now
-          </Button>
+          {user ? (
+            <>
+              <span className="text-sm text-muted-foreground truncate max-w-[150px]">{user.email}</span>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+                Sign In
+              </Button>
+              <Button variant="hero" size="sm" onClick={() => navigate("/auth")}>
+                <TrendingUp className="h-4 w-4" />
+                Join Now
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -84,14 +115,29 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
+              {isAdmin && (
+                <Link to="/admin" onClick={() => setMobileOpen(false)}
+                  className={`rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                    location.pathname === "/admin" ? "bg-accent/10 text-accent" : "text-muted-foreground hover:text-foreground"
+                  }`}>
+                  <span className="flex items-center gap-1"><Shield className="h-3.5 w-3.5" /> Admin</span>
+                </Link>
+              )}
               <div className="mt-3 flex flex-col gap-2">
-                <Button variant="ghost" className="w-full">
-                  Sign In
-                </Button>
-                <Button variant="hero" className="w-full">
-                  <TrendingUp className="h-4 w-4" />
-                  Join Now
-                </Button>
+                {user ? (
+                  <Button variant="ghost" className="w-full" onClick={handleSignOut}>
+                    <LogOut className="h-4 w-4" /> Sign Out
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="ghost" className="w-full" onClick={() => { setMobileOpen(false); navigate("/auth"); }}>
+                      Sign In
+                    </Button>
+                    <Button variant="hero" className="w-full" onClick={() => { setMobileOpen(false); navigate("/auth"); }}>
+                      <TrendingUp className="h-4 w-4" /> Join Now
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>
