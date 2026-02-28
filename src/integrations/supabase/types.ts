@@ -14,16 +14,265 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          country: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          profit_year: number | null
+          sector: string | null
+          ticker: string | null
+          updated_at: string
+          verified_net_profit_cents: number | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          profit_year?: number | null
+          sector?: string | null
+          ticker?: string | null
+          updated_at?: string
+          verified_net_profit_cents?: number | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          profit_year?: number | null
+          sector?: string | null
+          ticker?: string | null
+          updated_at?: string
+          verified_net_profit_cents?: number | null
+        }
+        Relationships: []
+      }
+      competitions: {
+        Row: {
+          created_at: string
+          entry_fee_cents: number
+          id: string
+          predictions_close_at: string | null
+          results_announced_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          winner_count: number
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          entry_fee_cents?: number
+          id?: string
+          predictions_close_at?: string | null
+          results_announced_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          winner_count?: number
+          year: number
+        }
+        Update: {
+          created_at?: string
+          entry_fee_cents?: number
+          id?: string
+          predictions_close_at?: string | null
+          results_announced_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          winner_count?: number
+          year?: number
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          competition_id: string
+          created_at: string
+          id: string
+          status: string
+          stripe_payment_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          competition_id: string
+          created_at?: string
+          id?: string
+          status?: string
+          stripe_payment_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          competition_id?: string
+          created_at?: string
+          id?: string
+          status?: string
+          stripe_payment_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      predictions: {
+        Row: {
+          company_id: string
+          competition_id: string
+          created_at: string
+          id: string
+          is_locked: boolean
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          competition_id: string
+          created_at?: string
+          id?: string
+          is_locked?: boolean
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          competition_id?: string
+          created_at?: string
+          id?: string
+          is_locked?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "predictions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "predictions_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          country: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      winners: {
+        Row: {
+          announced_at: string | null
+          competition_id: string
+          created_at: string
+          id: string
+          prize_amount_cents: number | null
+          user_id: string
+        }
+        Insert: {
+          announced_at?: string | null
+          competition_id: string
+          created_at?: string
+          id?: string
+          prize_amount_cents?: number | null
+          user_id: string
+        }
+        Update: {
+          announced_at?: string | null
+          competition_id?: string
+          created_at?: string
+          id?: string
+          prize_amount_cents?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "winners_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +399,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
