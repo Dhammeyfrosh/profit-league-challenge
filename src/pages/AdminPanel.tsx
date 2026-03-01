@@ -9,7 +9,7 @@ import Navbar from "@/components/Navbar";
 import { motion } from "framer-motion";
 import {
   Trophy, Plus, Trash2, Edit, Users, Building2, DollarSign,
-  Settings, BarChart3, Crown, Save, X
+  Settings, BarChart3, Crown, Save, X, AlertTriangle, Shield, FileText, Pause, Play
 } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import type { Tables } from "@/integrations/supabase/types";
@@ -17,9 +17,43 @@ import type { Tables } from "@/integrations/supabase/types";
 type Competition = Tables<"competitions">;
 type Company = Tables<"companies">;
 
+const AuditLogTabInline = () => {
+  const [logs, setLogs] = useState<any[]>([]);
+  const [logLoading, setLogLoading] = useState(true);
+  useEffect(() => {
+    const fetchLogs = async () => {
+      const { data } = await supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(50);
+      if (data) setLogs(data);
+      setLogLoading(false);
+    };
+    fetchLogs();
+  }, []);
+  return (
+    <div className="mt-6 space-y-4">
+      <h2 className="text-lg font-semibold text-foreground flex items-center gap-2"><FileText className="h-5 w-5 text-primary" /> Audit Log</h2>
+      {logLoading ? <p className="text-muted-foreground">Loading...</p> : logs.length === 0 ? (
+        <p className="text-muted-foreground text-sm">No audit entries yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {logs.map((log) => (
+            <div key={log.id} className="rounded-xl border border-border/50 gradient-card p-3 shadow-card flex items-start gap-3">
+              <Shield className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <div>
+                <p className="text-sm text-foreground font-medium">{log.action}</p>
+                <p className="text-xs text-muted-foreground">{log.entity_type} · {new Date(log.created_at).toLocaleString()}</p>
+                {log.details && <pre className="mt-1 text-xs text-muted-foreground overflow-x-auto">{JSON.stringify(log.details, null, 2)}</pre>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const AdminPanel = () => {
   const { user, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<"competitions" | "companies" | "winners">("competitions");
+  const [tab, setTab] = useState<"competitions" | "companies" | "winners" | "audit">("competitions");
   const [competitions, setCompetitions] = useState<Competition[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -210,10 +244,33 @@ const AdminPanel = () => {
     fetchData();
   };
 
+  const addAuditLog = async (action: string, entityType: string, entityId?: string, details?: any) => {
+    if (!user) return;
+    await supabase.from("audit_logs").insert({
+      admin_id: user.id,
+      action,
+      entity_type: entityType,
+      entity_id: entityId || null,
+      details: details || null,
+    });
+  };
+
+  const toggleCompetitionPause = async (comp: Competition) => {
+    const newStatus = comp.status === "open" ? "closed" : "open";
+    const { error } = await supabase.from("competitions").update({ status: newStatus }).eq("id", comp.id);
+    if (error) toast.error(error.message);
+    else {
+      await addAuditLog(`Competition ${newStatus === "closed" ? "paused" : "resumed"}`, "competition", comp.id);
+      toast.success(`Competition ${newStatus === "closed" ? "paused" : "resumed"}!`);
+      fetchData();
+    }
+  };
+
   const tabs = [
     { id: "competitions" as const, label: "Competitions", icon: Trophy },
     { id: "companies" as const, label: "Companies", icon: Building2 },
     { id: "winners" as const, label: "Winners", icon: Crown },
+    { id: "audit" as const, label: "Audit Log", icon: FileText },
   ];
 
   return (
@@ -294,6 +351,11 @@ const AdminPanel = () => {
                   {c.status === "closed" && (
                     <Button variant="gold" size="sm" onClick={() => triggerWinnerSelection(c.id)}>
                       <Crown className="h-4 w-4" /> Select Winners
+                    </Button>
+                  )}
+                  {(c.status === "open" || c.status === "closed") && (
+                    <Button variant="ghost" size="sm" onClick={() => toggleCompetitionPause(c)}>
+                      {c.status === "open" ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                     </Button>
                   )}
                   <Button variant="ghost" size="icon" onClick={() => openEditComp(c)}><Edit className="h-4 w-4" /></Button>
@@ -379,6 +441,11 @@ const AdminPanel = () => {
               <p className="text-muted-foreground text-sm">No closed or completed competitions yet.</p>
             )}
           </div>
+        )}
+
+        {/* Audit Log Tab */}
+        {tab === "audit" && (
+          <AuditLogTabInline />
         )}
       </div>
     </div>
