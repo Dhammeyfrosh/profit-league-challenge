@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          admin_id: string | null
+          created_at: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      badges: {
+        Row: {
+          created_at: string
+          criteria: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          criteria: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          criteria?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           country: string | null
@@ -55,8 +112,10 @@ export type Database = {
       }
       competitions: {
         Row: {
+          competition_type: string | null
           created_at: string
           entry_fee_cents: number
+          geo_restriction: string | null
           id: string
           predictions_close_at: string | null
           results_announced_at: string | null
@@ -67,8 +126,10 @@ export type Database = {
           year: number
         }
         Insert: {
+          competition_type?: string | null
           created_at?: string
           entry_fee_cents?: number
+          geo_restriction?: string | null
           id?: string
           predictions_close_at?: string | null
           results_announced_at?: string | null
@@ -79,8 +140,10 @@ export type Database = {
           year: number
         }
         Update: {
+          competition_type?: string | null
           created_at?: string
           entry_fee_cents?: number
+          geo_restriction?: string | null
           id?: string
           predictions_close_at?: string | null
           results_announced_at?: string | null
@@ -89,6 +152,115 @@ export type Database = {
           updated_at?: string
           winner_count?: number
           year?: number
+        }
+        Relationships: []
+      }
+      discussion_votes: {
+        Row: {
+          created_at: string
+          discussion_id: string
+          id: string
+          user_id: string
+          vote_type: string
+        }
+        Insert: {
+          created_at?: string
+          discussion_id: string
+          id?: string
+          user_id: string
+          vote_type: string
+        }
+        Update: {
+          created_at?: string
+          discussion_id?: string
+          id?: string
+          user_id?: string
+          vote_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discussion_votes_discussion_id_fkey"
+            columns: ["discussion_id"]
+            isOneToOne: false
+            referencedRelation: "discussions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discussions: {
+        Row: {
+          company_id: string | null
+          content: string
+          created_at: string
+          downvotes: number
+          id: string
+          title: string
+          updated_at: string
+          upvotes: number
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          content: string
+          created_at?: string
+          downvotes?: number
+          id?: string
+          title: string
+          updated_at?: string
+          upvotes?: number
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          content?: string
+          created_at?: string
+          downvotes?: number
+          id?: string
+          title?: string
+          updated_at?: string
+          upvotes?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discussions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          data: Json | null
+          id: string
+          is_read: boolean
+          message: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json | null
+          id?: string
+          is_read?: boolean
+          message?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json | null
+          id?: string
+          is_read?: boolean
+          message?: string | null
+          title?: string
+          type?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -134,25 +306,31 @@ export type Database = {
         Row: {
           company_id: string
           competition_id: string
+          confidence_score: number | null
           created_at: string
           id: string
           is_locked: boolean
+          locked_at: string | null
           user_id: string
         }
         Insert: {
           company_id: string
           competition_id: string
+          confidence_score?: number | null
           created_at?: string
           id?: string
           is_locked?: boolean
+          locked_at?: string | null
           user_id: string
         }
         Update: {
           company_id?: string
           competition_id?: string
+          confidence_score?: number | null
           created_at?: string
           id?: string
           is_locked?: boolean
+          locked_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -174,33 +352,146 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_verified: boolean | null
           avatar_url: string | null
+          correct_predictions: number | null
           country: string | null
           created_at: string
+          credibility_score: number | null
           display_name: string | null
           id: string
+          kyc_status: string | null
+          locale: string | null
+          prediction_streak: number | null
+          referral_code: string | null
+          referred_by: string | null
+          terms_accepted_at: string | null
+          timezone: string | null
+          total_predictions: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          age_verified?: boolean | null
           avatar_url?: string | null
+          correct_predictions?: number | null
           country?: string | null
           created_at?: string
+          credibility_score?: number | null
           display_name?: string | null
           id?: string
+          kyc_status?: string | null
+          locale?: string | null
+          prediction_streak?: number | null
+          referral_code?: string | null
+          referred_by?: string | null
+          terms_accepted_at?: string | null
+          timezone?: string | null
+          total_predictions?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          age_verified?: boolean | null
           avatar_url?: string | null
+          correct_predictions?: number | null
           country?: string | null
           created_at?: string
+          credibility_score?: number | null
           display_name?: string | null
           id?: string
+          kyc_status?: string | null
+          locale?: string | null
+          prediction_streak?: number | null
+          referral_code?: string | null
+          referred_by?: string | null
+          terms_accepted_at?: string | null
+          timezone?: string | null
+          total_predictions?: number | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      streaks: {
+        Row: {
+          current_streak: number
+          id: string
+          last_participation_year: number | null
+          longest_streak: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_streak?: number
+          id?: string
+          last_participation_year?: number | null
+          longest_streak?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_streak?: number
+          id?: string
+          last_participation_year?: number | null
+          longest_streak?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
